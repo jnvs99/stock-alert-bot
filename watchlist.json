@@ -107,5 +107,6 @@
     }
   ],
   "max_entries": 1,
-  "tg_off": true
+  "tg_off": true,
+  "risk": 20000
 }

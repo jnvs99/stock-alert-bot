@@ -282,8 +282,8 @@ def premarket(token, today):
 ETF_PREFIX = ("KODEX", "TIGER", "ACE", "RISE", "SOL", "PLUS", "KOSEF", "HANARO", "KIWOOM", "1Q", "미래에셋")
 POS_PATH = "positions.json"
 TRADES_PATH = "data/trades.csv"
-RISK_PER_TRADE = 10000
-DAY_LIMIT, WEEK_LIMIT, MAX_ENTRIES = -20000, -50000, 2
+RISK_PER_TRADE = 20000  # 12/1 본세: 2단계(1회 2만) — watchlist "risk"로 조정
+DAY_LIMIT, WEEK_LIMIT, MAX_ENTRIES = -40000, -80000, 2
 # 인버스·레버리지 ETF는 지수 조건도 같이 본다: (지수코드, "below_low"|"above_mid")
 INDEX_COND = {"114800": ("0001", "below_low"), "252670": ("0001", "below_low"),
               "122630": ("0001", "above_mid"), "233740": ("1001", "above_mid")}
@@ -596,7 +596,7 @@ def tg_commands(today, hhmm, cfg, plans):
 
 
 def main():
-    global MAX_ENTRIES, TG_OFF
+    global MAX_ENTRIES, TG_OFF, RISK_PER_TRADE, DAY_LIMIT, WEEK_LIMIT
     mode = os.environ.get("MODE", "check")
     if mode == "message":  # 텍스트를 그대로 텔레그램으로 전송
         tg(os.environ.get("MESSAGE", "").replace("\\n", "\n"))
@@ -621,6 +621,8 @@ def main():
         return
     cfg = json.load(open("watchlist.json", encoding="utf-8"))
     TG_OFF = bool(cfg.get("tg_off", False))
+    RISK_PER_TRADE = int(cfg.get("risk", RISK_PER_TRADE))
+    DAY_LIMIT, WEEK_LIMIT = -2 * RISK_PER_TRADE, -4 * RISK_PER_TRADE
     MAX_ENTRIES = int(cfg.get("max_entries", MAX_ENTRIES))  # 하루 최대 진입(watchlist에서 조정)
     plans_path = f"{STATE_DIR}/plans_{today}.json"
     plans = json.load(open(plans_path)) if os.path.exists(plans_path) else {}
