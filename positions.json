@@ -1,5 +1,5 @@
 {
-  "cash": 1138867,
+  "cash": 1135162,
   "positions": {
     "488080": {
       "name": "TIGER 반도체TOP10레버리지",
@@ -28,7 +28,7 @@
     "122630": {
       "name": "KODEX 레버리지",
       "buy_price": 61800,
-      "qty": 7,
+      "qty": 4,
       "stop": 60580,
       "target": 64240,
       "trail": [
