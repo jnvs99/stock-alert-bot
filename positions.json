@@ -1,10 +1,10 @@
 {
-  "cash": 1044761,
+  "cash": 1046446,
   "positions": {
     "114800": {
       "name": "KODEX 인버스",
       "buy_price": 1313,
-      "qty": 674,
+      "qty": 337,
       "stop": 1307,
       "target": 1319,
       "trail": [
