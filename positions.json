@@ -1,10 +1,10 @@
 {
-  "cash": 1053860,
+  "cash": 1061100,
   "positions": {
     "122630": {
       "name": "KODEX 레버리지",
       "buy_price": 48090,
-      "qty": 16,
+      "qty": 8,
       "stop": 47180,
       "target": 49000,
       "trail": [
