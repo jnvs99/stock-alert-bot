@@ -1,2 +1,6 @@
 __pycache__/
 .state/
+priv/
+data
+positions.json
+watchlist.json

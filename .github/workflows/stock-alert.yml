@@ -14,7 +14,7 @@ on:
         default: ""
 
 permissions:
-  contents: write
+  contents: read
   actions: write
 
 concurrency:
@@ -27,6 +27,22 @@ jobs:
     timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
+
+      # 기록(시세·보유·관심 목록)은 비공개 저장소에 둔다 (12/21 분리)
+      - uses: actions/checkout@v4
+        with:
+          repository: jnvs99/stock-bot-data
+          token: ${{ secrets.DATA_TOKEN }}
+          path: priv
+
+      - name: Link private data
+        run: |
+          rm -rf data positions.json watchlist.json
+          ln -s priv/data data
+          ln -s priv/positions.json positions.json
+          ln -s priv/watchlist.json watchlist.json
+          git -C priv config user.name "stock-bot"
+          git -C priv config user.email "stock-bot@users.noreply.github.com"
 
       - uses: actions/setup-python@v5
         with:
@@ -56,12 +72,10 @@ jobs:
             python bot.py
             exit 0
           fi
-          git config user.name "stock-bot"
-          git config user.email "stock-bot@users.noreply.github.com"
           save() {
-            git add data/ positions.json
-            git diff --cached --quiet || git commit -q -m "data $(date -u +%F_%H%M)"
-            for i in 1 2 3; do (git pull --rebase -q -X theirs origin main || git rebase --abort) && git push -q && break; sleep 5; done
+            git -C priv add -A
+            git -C priv diff --cached --quiet || git -C priv commit -q -m "data $(date -u +%F_%H%M)"
+            for i in 1 2 3; do (git -C priv pull --rebase -q -X theirs origin main || git -C priv rebase --abort) && git -C priv push -q && break; sleep 5; done
           }
           now() { TZ=Asia/Seoul date +%H%M; }
           # 실행 한도(6시간)는 작업 시작부터 계산되므로, 대기 시간도 포함해서 잼
@@ -69,7 +83,7 @@ jobs:
           # 장 시작 전이면 09:01까지 대기
           while [ "$(now)" -lt 0901 ]; do sleep 60; done
           # 08:45 premarket이 바꾼 watchlist(이슈 종목) 반영
-          git pull -q --rebase origin main || true
+          git -C priv pull -q --rebase origin main || true
           while [ "$(now)" -le 1535 ]; do
             MODE=check python bot.py || echo "check failed"
             save
@@ -93,12 +107,12 @@ jobs:
           key: state-${{ github.run_id }}
 
       - name: Save data
+        if: always()
         run: |
-          git config user.name "stock-bot"
-          git config user.email "stock-bot@users.noreply.github.com"
-          git add data/ watchlist.json positions.json
-          git diff --cached --quiet || git commit -m "data $(date -u +%F_%H%M)"
+          date -u +%FT%TZ > priv/.last_run
+          git -C priv add -A
+          git -C priv diff --cached --quiet || git -C priv commit -m "data $(date -u +%F_%H%M)"
           for i in 1 2 3; do
-            (git pull --rebase -q -X theirs origin main || git rebase --abort) && git push -q && break
+            (git -C priv pull --rebase -q -X theirs origin main || git -C priv rebase --abort) && git -C priv push -q && break
             sleep 5
           done
